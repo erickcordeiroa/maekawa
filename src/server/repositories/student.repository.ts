@@ -69,6 +69,11 @@ export const studentRepository = {
     return db.student.create({ data })
   },
 
+  /** Exclusão definitiva: termos, graduações, mensalidades (e suas entradas no Financeiro) e presenças saem em cascata */
+  delete(id: number) {
+    return db.student.delete({ where: { id } })
+  },
+
   /** Atualiza faixa/graus e registra no histórico na mesma transação */
   graduate(id: number, data: { belt: string; stripes: number; kind: string; date: Date }) {
     return db.$transaction([

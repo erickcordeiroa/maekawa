@@ -14,11 +14,12 @@ import {
   type HistoryInput,
 } from "@/lib/validations/graduation"
 import { enrollmentSchema, type EnrollmentFormValues } from "@/lib/validations/enrollment"
-import { studentEditSchema, type StudentEditFormValues } from "@/lib/validations/student"
+import { studentDeleteSchema, studentEditSchema, type StudentDeleteInput, type StudentEditFormValues } from "@/lib/validations/student"
 import {
   addStripe,
   confirmEnrollment,
   correctBelt,
+  deleteStudent,
   moveGraduationDate,
   promote,
   registerEnrollment,
@@ -108,6 +109,19 @@ export async function updateStudentAction(input: StudentEditFormValues): Promise
     const message = await updateStudent(data, session.uid)
     revalidatePath(`/alunos/${data.id}`)
     revalidatePath("/alunos")
+    return { ok: true, message }
+  })
+}
+
+/** Exclusão definitiva do aluno e de tudo ligado a ele; o cliente volta para a lista ao receber ok */
+export async function deleteStudentAction(input: StudentDeleteInput): Promise<ActionResult> {
+  await requireSession()
+  return runAction(studentDeleteSchema, input, async ({ studentId, confirmation }) => {
+    const message = await deleteStudent(studentId, confirmation)
+    revalidatePath("/alunos")
+    revalidatePath("/mensalidades")
+    revalidatePath("/financeiro")
+    revalidatePath("/frequencia")
     return { ok: true, message }
   })
 }

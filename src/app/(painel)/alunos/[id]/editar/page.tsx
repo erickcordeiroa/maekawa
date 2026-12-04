@@ -5,6 +5,7 @@ import { getStudentForEdit } from "@/server/services/student.service"
 import { IconBack } from "@/components/brand/icons"
 import { PageHead } from "@/components/brand/page-head"
 import { StudentEditForm } from "./student-edit-form"
+import { DeleteStudentCard } from "./delete-student"
 
 export const metadata: Metadata = { title: "Editar aluno" }
 
@@ -19,8 +20,9 @@ export default async function EditarAlunoPage({ params }: PageProps<"/alunos/[id
         <IconBack />
         Voltar para {data.values.shortName}
       </Link>
-      <PageHead title="Editar aluno" description="Corrija os dados enviados na matrícula, troque plano ou turma, ou desative o aluno." />
+      <PageHead title="Editar aluno" description="Corrija os dados enviados na matrícula, troque plano ou turma, desative ou exclua o aluno." />
       <StudentEditForm data={data} />
+      <DeleteStudentCard studentId={id} shortName={data.values.shortName} />
     </>
   )
 }

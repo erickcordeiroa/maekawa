@@ -13,7 +13,7 @@ import { ensureCurrentMonthPayments } from "./payment.service"
 import { TERM_VERSION, type TermSignerRole } from "@/domain/term"
 import { maskCpf } from "@/domain/cpf"
 import type { EnrollmentInput } from "@/lib/validations/enrollment"
-import { STUDENT_STATUSES, type StudentEditFormValues, type StudentEditInput } from "@/lib/validations/student"
+import { matchesStudentName, STUDENT_STATUSES, type StudentEditFormValues, type StudentEditInput } from "@/lib/validations/student"
 
 
 type Presence = Awaited<ReturnType<typeof attendanceRepository.presentSince>>[number]
@@ -312,6 +312,16 @@ export async function confirmEnrollment(id: number, userId: number) {
   if (s.status !== "pendente") throw new DomainError("Esta matrícula já foi confirmada.")
   await studentRepository.approve(id, userId)
   return `Matrícula de ${s.shortName} confirmada. Oss!`
+}
+
+/** Apaga o aluno e tudo ligado a ele (termo, graduações, mensalidades com as entradas no Financeiro, presenças) */
+export async function deleteStudent(id: number, confirmation: string) {
+  const s = await studentRepository.findById(id)
+  if (!s) throw new DomainError("Aluno não encontrado.")
+  if (!matchesStudentName(confirmation, s.shortName))
+    throw new DomainError(`O nome digitado não confere. Digite “${s.shortName}” para confirmar.`)
+  await studentRepository.delete(id)
+  return `${s.shortName} foi excluído, com todo o histórico.`
 }
 
 export async function listPlans() {
