@@ -25,3 +25,17 @@ export const studentEditSchema = z
 
 export type StudentEditInput = z.infer<typeof studentEditSchema>
 export type StudentEditFormValues = z.input<typeof studentEditSchema>
+
+/** Exclusão definitiva: o administrador digita o nome do aluno para confirmar */
+export const studentDeleteSchema = z.object({
+  studentId: z.number().int().positive(),
+  confirmation: z.string().trim().min(1, "Digite o nome do aluno para confirmar a exclusão."),
+})
+
+export type StudentDeleteInput = z.infer<typeof studentDeleteSchema>
+
+/** Mesma comparação no cliente e no servidor: ignora maiúsculas, acentos e espaços extras */
+export function matchesStudentName(typed: string, name: string) {
+  const norm = (v: string) => v.normalize("NFD").replace(/\p{Diacritic}/gu, "").replace(/\s+/g, " ").trim().toLowerCase()
+  return norm(typed) === norm(name)
+}
